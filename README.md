@@ -71,6 +71,10 @@ Want to test without installing to `/Applications`?
 open dist/Beam.app
 ```
 
+### Automatic updates
+
+Beam checks GitHub automatically every 30 minutes (and via the UFO menu bar → **Check for Updates…**). When a new update lands on `main`, a subtle dot appears on the UFO icon — click **Update & Relaunch** in the menu bar to pull, rebuild, and restart automatically with zero terminal commands. Every merge to `main` also publishes a versioned [GitHub Release](https://github.com/bengigone/beam/releases).
+
 ---
 
 ## How it works

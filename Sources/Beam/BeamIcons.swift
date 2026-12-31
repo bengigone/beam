@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 
 enum BeamIcons {
-    /// Crisp 18x18pt template UFO tractor-beam icon for the macOS menu bar.
-    static func menuBarImage() -> NSImage {
-        let size = NSSize(width: 18, height: 18)
+    /// Crisp template UFO tractor-beam icon for the macOS menu bar, with an optional update indicator dot.
+    static func menuBarImage(hasUpdate: Bool = false) -> NSImage {
+        let size = NSSize(width: hasUpdate ? 20 : 18, height: 18)
         let image = NSImage(size: size, flipped: true) { _ in
             NSColor.labelColor.setStroke()
             NSColor.labelColor.setFill()
@@ -50,6 +50,11 @@ enum BeamIcons {
             // Mini message card being beamed upward inside the cone
             let card = NSBezierPath(roundedRect: NSRect(x: 7.1, y: 12.5, width: 3.8, height: 2.4), xRadius: 0.7, yRadius: 0.7)
             card.fill()
+
+            if hasUpdate {
+                let badge = NSBezierPath(ovalIn: NSRect(x: 15.2, y: 1.5, width: 4.0, height: 4.0))
+                badge.fill()
+            }
 
             return true
         }
