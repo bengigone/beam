@@ -77,8 +77,8 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            button.image = NSImage(systemSymbolName: "paperplane.fill", accessibilityDescription: "Beam")
-            button.image?.isTemplate = true
+            button.image = BeamIcons.menuBarImage()
+            button.image?.accessibilityDescription = "Beam"
         }
 
         let menu = NSMenu()

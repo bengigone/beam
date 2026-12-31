@@ -38,7 +38,7 @@ swift test
 1. Compiles a release binary (`swift build -c release`)
 2. Packages `dist/Beam.app` with `Info.plist` and ad-hoc signs it
 3. Copies it to `/Applications/Beam.app`
-4. Launches `/Applications/Beam.app` (menu-bar app — paper-plane icon)
+4. Launches `/Applications/Beam.app` (menu-bar app — UFO icon)
 
 ### 3. Verify it is running
 
@@ -62,7 +62,7 @@ Tell the user:
 2. **Chrome Gmail extras (optional, 5 sec):** In Google Chrome's menu bar, enable **View → Developer → Allow JavaScript from Apple Events** so Beam also captures Gmail's sender, thread ID, and excerpt. On first `⌥Space` in Chrome/Safari/Arc/Mail, click **Allow** on the macOS Automation prompt.
 3. **Test it:** Tell the user to go to Slack or Gmail, highlight/copy a message (in Slack) or open an email (in Gmail), and press **`⌥Space`**.
    - Click a destination row to lock selection → type optional multiline instructions (`⇧↩` for new lines) → click **Beam** or press **`↩`** to send in the background (`⌘↩` to send and open).
-   - Press **`⌘,`** (or click the paper-plane menu bar icon → **Settings…**) to change the global hotkey, manage project folders, or pick a default T3 Code model.
+   - Press **`⌘,`** (or click the UFO menu bar icon → **Settings…**) to change the global hotkey, manage project folders, or pick a default T3 Code model.
 
 ### Optional: Slack live message picker
 
@@ -93,7 +93,7 @@ settings:
 
 ### Troubleshooting
 
-- **Hotkey doesn't open Beam:** Check `pgrep -fl Beam` and look for the paper-plane icon in the menu bar. If another app (e.g. ChatGPT Desktop or Raycast) owns `⌥Space`, rebind Beam's shortcut via menu bar icon → **Settings… → General**.
+- **Hotkey doesn't open Beam:** Check `pgrep -fl Beam` and look for the UFO icon in the menu bar. If another app (e.g. ChatGPT Desktop or Raycast) owns `⌥Space`, rebind Beam's shortcut via menu bar icon → **Settings… → General**.
 - **Slack highlight / channel not detected:** Confirm `Beam` is enabled in **System Settings → Privacy & Security → Accessibility** (toggle off and back on after any local rebuild).
 - **T3 Code threads not showing:** Confirm `t3` is installed (`which t3`), T3 Code is running, and the user's project folder is listed in **Beam Settings → Projects**.
 - **T3 new thread complains about `modelSelection`:** Beam auto-infers provider/model from the project's most recent thread; if a project has zero threads yet, set a default model in **Beam Settings → Targets** after creating one thread in T3.
