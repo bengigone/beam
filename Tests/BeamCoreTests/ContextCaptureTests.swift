@@ -88,4 +88,28 @@ struct ContextCaptureTests {
         #expect(staleClipboard.kind == .slackChannel)
         #expect(staleClipboard.title == "#product-eng")
     }
+
+    @Test("Only pairs a Slack highlight with a recently copied permalink")
+    func slackHighlightIgnoresStalePermalink() {
+        let permalink = "https://acme.slack.com/archives/C0123456789/p1700000000000100"
+
+        let stale = ContextCapture.resolveSlackContext(
+            windowTitle: "Slack | #product-eng | Acme",
+            selectedText: "Can we ship the billing fix today?",
+            clipboardText: permalink,
+            clipboardIsRecent: false
+        )
+        #expect(stale.bodySnippet == "Can we ship the billing fix today?")
+        #expect(stale.slackPermalink == nil)
+        #expect(stale.url == nil)
+
+        let recent = ContextCapture.resolveSlackContext(
+            windowTitle: "Slack | #product-eng | Acme",
+            selectedText: "Can we ship the billing fix today?",
+            clipboardText: permalink,
+            clipboardIsRecent: true
+        )
+        #expect(recent.slackPermalink == permalink)
+        #expect(recent.url == permalink)
+    }
 }
