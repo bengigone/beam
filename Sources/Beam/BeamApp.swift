@@ -16,11 +16,13 @@ struct BeamMain {
 @MainActor
 final class BeamAppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
+    private var updateMenuItem: NSMenuItem?
     private var panel: FloatingPanel?
     private var settingsWindow: NSWindow?
     private var keyMonitor: Any?
     private var previousApp: NSRunningApplication?
     private var clipboardTimer: Timer?
+    private var updateCheckTimer: Timer?
     private var lastPasteboardChangeCount: Int = NSPasteboard.general.changeCount
     private var lastPasteboardChangedAt: Date?
 
@@ -33,6 +35,7 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
         setupCallbacks()
         registerGlobalHotkey()
         startClipboardFreshnessTracker()
+        startBackgroundUpdateChecks()
         viewModel.warmCacheInBackground()
 
         // Show subtle ready indicator in menu bar; open HUD if launched with --open.
@@ -43,9 +46,22 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         clipboardTimer?.invalidate()
+        updateCheckTimer?.invalidate()
         hotkeyManager.unregister()
         if let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
+        }
+    }
+
+    private func startBackgroundUpdateChecks() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            self?.viewModel.checkForUpdates(userInitiated: false)
+        }
+        updateCheckTimer = Timer.scheduledTimer(withTimeInterval: 1800, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.viewModel.checkForUpdates(userInitiated: false)
+            }
         }
     }
 
@@ -90,6 +106,16 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
         openItem.target = self
         menu.addItem(openItem)
 
+        let updateItem = NSMenuItem(
+            title: "Update Available — Install & Relaunch",
+            action: #selector(installUpdateFromMenu),
+            keyEquivalent: ""
+        )
+        updateItem.target = self
+        updateItem.isHidden = true
+        menu.addItem(updateItem)
+        self.updateMenuItem = updateItem
+
         let refreshItem = NSMenuItem(
             title: "Refresh Active Threads",
             action: #selector(refreshThreadsFromMenu),
@@ -97,6 +123,14 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
         )
         refreshItem.target = self
         menu.addItem(refreshItem)
+
+        let checkUpdatesItem = NSMenuItem(
+            title: "Check for Updates…",
+            action: #selector(checkForUpdatesFromMenu),
+            keyEquivalent: ""
+        )
+        checkUpdatesItem.target = self
+        menu.addItem(checkUpdatesItem)
 
         menu.addItem(.separator())
 
@@ -144,6 +178,30 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
             self?.registerGlobalHotkey(config: newHotkey)
             self?.updateMenuHotkeyLabel()
         }
+        viewModel.onUpdateStateChanged = { [weak self] update in
+            self?.applyUpdateIndicator(update)
+        }
+        viewModel.onNotifyUser = { [weak self] message, isError, url in
+            let action: (() -> Void)? = url.map { targetURL in
+                { NSWorkspace.shared.open(targetURL) }
+            }
+            self?.toastController.show(message: message, isError: isError, action: action)
+        }
+        viewModel.onRequestTerminateForUpdate = {
+            NSApp.terminate(nil)
+        }
+    }
+
+    private func applyUpdateIndicator(_ update: AvailableUpdate?) {
+        let hasUpdate = update != nil
+        statusItem?.button?.image = BeamIcons.menuBarImage(hasUpdate: hasUpdate)
+        if let update {
+            let verb = viewModel.buildInfo.canSelfUpdateFromSource ? "Install & Relaunch" : "Open Release"
+            updateMenuItem?.title = "Update to \(update.displayLabel) — \(verb)"
+            updateMenuItem?.isHidden = false
+        } else {
+            updateMenuItem?.isHidden = true
+        }
     }
 
     private func handleDispatchComplete(_ result: DispatchResult) {
@@ -185,6 +243,14 @@ final class BeamAppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func refreshThreadsFromMenu() {
         viewModel.refreshDestinations()
+    }
+
+    @objc private func checkForUpdatesFromMenu() {
+        viewModel.checkForUpdates(userInitiated: true)
+    }
+
+    @objc private func installUpdateFromMenu() {
+        viewModel.installAvailableUpdate()
     }
 
     @objc private func openSettings() {

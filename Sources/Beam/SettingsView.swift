@@ -25,7 +25,7 @@ struct SettingsView: View {
                 .tabItem { Label("Slack", systemImage: "number.square") }
         }
         .padding(18)
-        .frame(width: 540, height: 420)
+        .frame(width: 540, height: 470)
         .onAppear {
             slackTokenInput = viewModel.settingsStore.loadSlackToken() ?? ""
             accessibilityGranted = ContextCapture.isAccessibilityTrusted()
@@ -62,6 +62,41 @@ struct SettingsView: View {
                     get: { viewModel.settings.includeSettledT3Threads },
                     set: { val in viewModel.updateSettings { $0.includeSettledT3Threads = val } }
                 ))
+            }
+
+            Section("Updates") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        let shaSuffix = viewModel.buildInfo.shortCommitSHA.map { " (\($0))" } ?? ""
+                        Text("Beam \(viewModel.buildInfo.version)\(shaSuffix)")
+                            .fontWeight(.medium)
+                        if let status = viewModel.updateStatusMessage {
+                            Text(status)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                        } else {
+                            Text("Checks GitHub automatically every 30 minutes.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if viewModel.availableUpdate != nil {
+                        Button(viewModel.isInstallingUpdate ? "Updating…" : "Update & Relaunch") {
+                            viewModel.installAvailableUpdate()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .disabled(viewModel.isInstallingUpdate)
+                    } else {
+                        Button(viewModel.isCheckingForUpdates ? "Checking…" : "Check Now") {
+                            viewModel.checkForUpdates(userInitiated: true)
+                        }
+                        .controlSize(.small)
+                        .disabled(viewModel.isCheckingForUpdates)
+                    }
+                }
             }
 
             Section("macOS Permissions") {

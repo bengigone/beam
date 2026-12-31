@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-"$ROOT_DIR/scripts/build-app.sh"
+BEAM_RECORD_SOURCE_PATH=1 "$ROOT_DIR/scripts/build-app.sh"
 
 if pgrep -x "Beam" >/dev/null 2>&1; then
     pkill -x "Beam" || true

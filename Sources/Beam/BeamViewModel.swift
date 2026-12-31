@@ -70,6 +70,12 @@ final class BeamViewModel {
     var targetHealth: [TargetHealth] = []
     var recentT3Models: [T3ModelSelection] = []
 
+    let buildInfo: BeamBuildInfo = .current()
+    var availableUpdate: AvailableUpdate?
+    var isCheckingForUpdates = false
+    var isInstallingUpdate = false
+    var updateStatusMessage: String?
+
     let settingsStore: SettingsStore
     private let slackClient = SlackClient()
     private let adapters: [TargetKind: any TargetAdapter]
@@ -79,10 +85,14 @@ final class BeamViewModel {
     var onDispatchComplete: ((DispatchResult) -> Void)?
     var onDispatchError: ((String) -> Void)?
     var onHotkeyChanged: ((HotkeyConfig) -> Void)?
+    var onUpdateStateChanged: ((AvailableUpdate?) -> Void)?
+    var onNotifyUser: ((String, Bool, URL?) -> Void)?
+    var onRequestTerminateForUpdate: (() -> Void)?
 
     private var lastFrontmostApp: FrontmostAppSnapshot?
     private var refreshTask: Task<Void, Never>?
     private var slackTask: Task<Void, Never>?
+    private var lastNotifiedUpdateSHA: String?
 
     init(settingsStore: SettingsStore = SettingsStore()) {
         self.settingsStore = settingsStore
@@ -369,6 +379,71 @@ final class BeamViewModel {
             var existing = Set(cfg.projects.map(\.path))
             for project in discovered where existing.insert(project.path).inserted {
                 cfg.projects.append(project)
+            }
+        }
+    }
+
+    // MARK: - Updates
+
+    func checkForUpdates(userInitiated: Bool) {
+        guard !isCheckingForUpdates, !isInstallingUpdate else { return }
+        isCheckingForUpdates = true
+        if userInitiated {
+            updateStatusMessage = "Checking GitHub for updates…"
+        }
+
+        let currentBuild = buildInfo
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let update = await UpdateChecker.checkForUpdate(buildInfo: currentBuild)
+            self.isCheckingForUpdates = false
+            self.availableUpdate = update
+            self.onUpdateStateChanged?(update)
+
+            if let update {
+                self.updateStatusMessage = "Update \(update.displayLabel) available: \(update.summary)"
+                if userInitiated || self.lastNotifiedUpdateSHA != update.remoteSHA {
+                    self.lastNotifiedUpdateSHA = update.remoteSHA
+                    let suffix = currentBuild.canSelfUpdateFromSource
+                        ? "Click UFO icon → Update & Relaunch"
+                        : "Open Releases to download"
+                    self.onNotifyUser?(
+                        "Beam \(update.displayLabel) available — \(suffix)",
+                        false,
+                        currentBuild.canSelfUpdateFromSource ? nil : update.releaseURL
+                    )
+                }
+            } else if userInitiated {
+                self.updateStatusMessage = "Beam is up to date (\(currentBuild.version))."
+                self.onNotifyUser?("Beam is up to date (\(currentBuild.version))", false, nil)
+            }
+        }
+    }
+
+    func installAvailableUpdate() {
+        guard !isInstallingUpdate else { return }
+        let releaseURL = availableUpdate?.releaseURL
+            ?? URL(string: "https://github.com/\(UpdateChecker.defaultRepoSlug)/releases/latest")!
+
+        guard let repoPath = buildInfo.sourceRepoPath, buildInfo.canSelfUpdateFromSource else {
+            NSWorkspace.shared.open(releaseURL)
+            return
+        }
+
+        isInstallingUpdate = true
+        updateStatusMessage = "Pulling latest main and rebuilding Beam…"
+        onNotifyUser?("Updating Beam in the background…", false, nil)
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                try await UpdateChecker.installUpdateFromSource(repoPath: repoPath)
+                self.updateStatusMessage = "Restarting into updated Beam…"
+                self.onRequestTerminateForUpdate?()
+            } catch {
+                self.isInstallingUpdate = false
+                self.updateStatusMessage = error.localizedDescription
+                self.onNotifyUser?(error.localizedDescription, true, nil)
             }
         }
     }

@@ -31,6 +31,18 @@ if [[ -f "$ROOT_DIR/assets/AppIcon.icns" ]]; then
     ICON_PLIST_ENTRY=$'    <key>CFBundleIconFile</key>\n    <string>AppIcon</string>'
 fi
 
+COMMIT_SHA="$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || true)"
+COMMIT_COUNT="$(git -C "$ROOT_DIR" rev-list --count HEAD 2>/dev/null || echo 1)"
+APP_VERSION="${BEAM_VERSION:-0.1.${COMMIT_COUNT}}"
+
+EXTRA_PLIST_ENTRIES=""
+if [[ -n "$COMMIT_SHA" ]]; then
+    EXTRA_PLIST_ENTRIES+=$'    <key>BeamCommitSHA</key>\n    <string>'"$COMMIT_SHA"$'</string>\n'
+fi
+if [[ "${BEAM_RECORD_SOURCE_PATH:-0}" == "1" ]]; then
+    EXTRA_PLIST_ENTRIES+=$'    <key>BeamSourceRepoPath</key>\n    <string>'"$ROOT_DIR"$'</string>\n'
+fi
+
 cat > "$CONTENTS/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -50,10 +62,10 @@ $ICON_PLIST_ENTRY
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>$APP_VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>LSMinimumSystemVersion</key>
+    <string>$COMMIT_COUNT</string>
+$EXTRA_PLIST_ENTRIES    <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
