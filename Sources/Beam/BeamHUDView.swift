@@ -147,8 +147,7 @@ struct BeamHUDView: View {
                 }
             } else {
                 HStack(spacing: 8) {
-                    Image(systemName: "paperplane.fill")
-                        .font(.system(size: 13))
+                    BeamUFOGlyph(size: 15)
                         .foregroundStyle(.secondary)
                     Text("No context attached — type a prompt below or paste from clipboard")
                         .font(.system(size: 12.5))
@@ -454,8 +453,7 @@ struct BeamHUDView: View {
                             if viewModel.isSending {
                                 ProgressView().controlSize(.mini)
                             } else {
-                                Image(systemName: "paperplane.fill")
-                                    .font(.system(size: 11))
+                                BeamUFOGlyph(size: 13)
                             }
                             Text("Beam")
                                 .font(.system(size: 12, weight: .semibold))

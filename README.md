@@ -62,7 +62,7 @@ cd beam
 ./scripts/install.sh
 ```
 
-That builds a release `.app` bundle, installs it to `/Applications/Beam.app`, and launches it into your menu bar (paper-plane icon). Press **`⌥Space`** anywhere to open Beam.
+That builds a release `.app` bundle, installs it to `/Applications/Beam.app`, and launches it into your menu bar (UFO icon). Press **`⌥Space`** anywhere to open Beam.
 
 Want to test without installing to `/Applications`?
 
