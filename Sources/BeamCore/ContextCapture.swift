@@ -191,6 +191,8 @@ public enum ContextCapture {
         let clipboardPermalink = cleanClipboard.flatMap(parseSlackPermalink(from:))
 
         if hasSelected, let selected = cleanSelected {
+            // An older link on the clipboard likely belongs to a different message.
+            let highlightPermalink = clipboardIsRecent ? clipboardPermalink : nil
             let title = parsed.channelName.map { "Slack highlight · \($0)" } ?? "Slack highlight"
             return CapturedContext(
                 kind: .slackMessage,
@@ -198,10 +200,10 @@ public enum ContextCapture {
                 bundleIdentifier: bundleIdentifier,
                 title: title,
                 subtitle: truncate(selected, max: 110),
-                url: clipboardPermalink,
+                url: highlightPermalink,
                 slackChannelName: parsed.channelName,
                 slackWorkspace: parsed.workspace,
-                slackPermalink: clipboardPermalink,
+                slackPermalink: highlightPermalink,
                 selectedText: selected,
                 bodySnippet: selected
             )
