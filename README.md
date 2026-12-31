@@ -5,7 +5,7 @@
    ██╔══██╗██╔══╝  ██╔══██║██║╚██╔╝██║
    ██████╔╝███████╗██║  ██║██║ ╚═╝ ██║
    ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝
-   Hit ⌥Space anywhere on macOS → beam Slack, email, or web context straight to an AI agent.
+   Beam Slack, Gmail, Mail, or web context straight to T3 Code, Claude Code, or Claude Desktop.
 ```
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://github.com/bengigone/beam)
@@ -76,13 +76,13 @@ open dist/Beam.app
 ## How it works
 
 ```text
-  SOURCES (auto-captured on ⌥Space)               TARGETS (new or existing)
+  SOURCES (auto-captured on hotkey)               TARGETS (new or existing)
  ┌─────────────────────────────────┐             ┌─────────────────────────────┐
  │ • Slack (highlight, copied link,│             │ • T3 Code                   │
  │   recent copy, or channel/DM)   │             │   new thread OR active/     │
  │ • Gmail (Chrome/Arc/Safari/...) │ ──▶ BEAM ──▶│   pinned threads (`t3` CLI) │
- │ • Apple Mail (selected email)   │   (⌥Space)  │ • Claude Code               │
- │ • Any browser tab (title + URL) │             │   new bg/terminal OR resume │
+ │ • Apple Mail (selected email)   │  (custom    │ • Claude Code               │
+ │ • Any browser tab (title + URL) │   hotkey)   │   new bg/terminal OR resume │
  │ • Any app (highlighted text /   │             │ • Claude Desktop            │
  │   recent clipboard)             │             │   new Chat or Code session  │
  └─────────────────────────────────┘             └─────────────────────────────┘
